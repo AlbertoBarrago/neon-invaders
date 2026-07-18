@@ -20,28 +20,23 @@ body {
 }
 
 body {
-  display: grid;
-  place-items: center;
   background:
     radial-gradient(circle at 50% 110%, rgb(255 36 201 / 25%), transparent 45%),
     #02010a;
 }
 
 .game-shell {
-  display: grid;
-  width: min(100vw, 1200px);
+  position: relative;
+  width: 100vw;
   height: 100dvh;
-  padding: clamp(8px, 2vw, 24px);
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 10px;
 }
 
 canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  min-height: 0;
-  border: 1px solid rgb(82 234 255 / 25%);
-  border-radius: 10px;
+  border: 0;
+  border-radius: 0;
   outline: none;
   background: #050316;
   box-shadow:
@@ -54,10 +49,16 @@ canvas:focus-visible {
 }
 
 .controls {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
   margin: 0;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgb(2 1 10 / 55%);
   color: rgb(209 239 255 / 55%);
   font-size: clamp(10px, 1.4vw, 13px);
-  text-align: center;
+  text-align: right;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -74,12 +75,8 @@ kbd {
   font: inherit;
 }
 
-@media (max-height: 560px) {
+@media (max-width: 720px), (max-height: 560px) {
   .controls {
     display: none;
-  }
-
-  .game-shell {
-    grid-template-rows: minmax(0, 1fr);
   }
 }

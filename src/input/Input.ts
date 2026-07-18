@@ -1,4 +1,4 @@
-const PREVENT_DEFAULT_KEYS = new Set(["ArrowLeft", "ArrowRight", "Space"]);
+const PREVENT_DEFAULT_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"]);
 
 export class Input {
   private readonly held = new Set<string>();
@@ -14,6 +14,12 @@ export class Input {
     const left = this.held.has("ArrowLeft") || this.held.has("KeyA");
     const right = this.held.has("ArrowRight") || this.held.has("KeyD");
     return Number(right) - Number(left);
+  }
+
+  public get verticalAxis(): number {
+    const up = this.held.has("ArrowUp") || this.held.has("KeyW");
+    const down = this.held.has("ArrowDown") || this.held.has("KeyS");
+    return Number(down) - Number(up);
   }
 
   public isHeld(code: string): boolean {
@@ -53,4 +59,3 @@ export class Input {
     this.pressed.clear();
   };
 }
-

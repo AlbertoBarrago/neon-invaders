@@ -9,16 +9,16 @@ Deliver a responsive, keyboard-first arcade shooter that keeps the readable rule
 - Single browser process; no server, network API, framework, or game engine.
 - TypeScript modules compiled and bundled by Vite.
 - One `requestAnimationFrame` loop with delta-time movement and a 50 ms delta clamp.
-- Logical playfield: 960 × 720, scaled responsively by CSS and rendered at up to 2× device pixel ratio.
+- Logical playfield: 960 × 720, stretched across the full viewport and rendered at up to 2× device pixel ratio.
 - Expected scale: fewer than 100 active enemies, 250 particles, and 100 projectiles during ordinary play.
 
 ## Gameplay rules
 
-- Move with Left/Right or A/D. Fire with Space. Pause/resume with Escape.
+- Move freely with the arrow keys or W/A/S/D. Fire with Space. Pause/resume with Escape.
 - Normal waves descend continuously while drifting horizontally on a sine curve.
 - Difficulty increases per wave through formation size, descent speed, shot cadence, projectile speed, and diver cadence.
 - Grunts have 1 HP. Tanks have 3 HP and visible hull damage. Divers leave formation and steer toward the player. Every fifth wave contains an Overseer boss with fan and aimed attacks.
-- Destroyed enemies have a 10% chance to drop triple shot, laser, shield, or slow motion. Bosses always drop one.
+- Destroyed enemies have a 10% chance to drop triple shot, a continuous laser reaching the top of the arena, shield, or slow motion. Bosses always drop one.
 - A shot volley may contain one or three projectiles. The combo resets only after the entire volley expires without hitting an enemy.
 - Kills refresh a three-second combo meter. Every five consecutive kills increases the score multiplier, capped at ×8.
 - The player starts with three lives. A shield absorbs one hit. High score persists locally when browser storage is available.
@@ -52,4 +52,3 @@ The architecture intentionally avoids an ECS. The game has one world and a small
 - Movement remains frame-rate independent and the game remains responsive after tab suspension.
 - Each enemy and power-up can be visually distinguished without external assets.
 - Audio, particles, shake, and hit-stop activate at their intended gameplay events.
-

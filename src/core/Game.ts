@@ -62,7 +62,7 @@ export class Game {
     }
 
     const worldDelta = this.player.activePowerUp === "slowMotion" ? deltaTime * 0.42 : deltaTime;
-    this.player.update(deltaTime, this.input.horizontalAxis);
+    this.player.update(deltaTime, this.input.horizontalAxis, this.input.verticalAxis);
     this.spawnEngineTrail();
     this.updateCombo(deltaTime);
 

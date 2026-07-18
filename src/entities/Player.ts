@@ -20,8 +20,18 @@ export class Player implements Bounds {
   public powerUpRemaining = 0;
   private fireCooldown = 0;
 
-  public update(deltaTime: number, direction: number): void {
-    this.x = Math.max(20, Math.min(GAME_WIDTH - this.width - 20, this.x + direction * PLAYER_SPEED * deltaTime));
+  public update(deltaTime: number, horizontalDirection: number, verticalDirection: number): void {
+    const directionLength = Math.hypot(horizontalDirection, verticalDirection) || 1;
+    const velocityX = horizontalDirection / directionLength;
+    const velocityY = verticalDirection / directionLength;
+    this.x = Math.max(20, Math.min(
+      GAME_WIDTH - this.width - 20,
+      this.x + velocityX * PLAYER_SPEED * deltaTime,
+    ));
+    this.y = Math.max(82, Math.min(
+      GAME_HEIGHT - this.height - 20,
+      this.y + velocityY * PLAYER_SPEED * deltaTime,
+    ));
     this.fireCooldown = Math.max(0, this.fireCooldown - deltaTime);
     this.invulnerableFor = Math.max(0, this.invulnerableFor - deltaTime);
 
@@ -40,8 +50,8 @@ export class Player implements Bounds {
 
     const centerX = this.x + this.width / 2;
     if (this.activePowerUp === "laser") {
-      this.fireCooldown = 0.34;
-      return [new Projectile(centerX - 4, this.y - 310, 0, 0, "player", shotId, 8, 320, 2, true, 0.11)];
+      this.fireCooldown = 0.1;
+      return [new Projectile(centerX - 4, 0, 0, 0, "player", shotId, 8, this.y, 2, true, 0.12)];
     }
 
     this.fireCooldown = PLAYER_FIRE_INTERVAL;
@@ -80,6 +90,7 @@ export class Player implements Bounds {
 
   public reset(): void {
     this.x = GAME_WIDTH / 2 - this.width / 2;
+    this.y = GAME_HEIGHT - 78;
     this.lives = 3;
     this.invulnerableFor = 0;
     this.activePowerUp = null;
