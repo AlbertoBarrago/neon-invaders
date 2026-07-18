@@ -1,5 +1,6 @@
 export const GAME_WIDTH = 960;
 export const GAME_HEIGHT = 720;
+export const INVASION_LINE_Y = GAME_HEIGHT - 24;
 
 export const PLAYER_SPEED = 480;
 export const PLAYER_FIRE_INTERVAL = 0.18;
@@ -14,4 +15,3 @@ export const POWER_UP_DURATION: Readonly<Record<string, number>> = {
   shield: 8,
   slowMotion: 5,
 };
-

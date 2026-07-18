@@ -21,7 +21,8 @@ Deliver a responsive, keyboard-first arcade shooter that keeps the readable rule
 - Destroyed enemies have a 10% chance to drop triple shot, a continuous laser reaching the top of the arena, shield, or slow motion. Bosses always drop one.
 - A shot volley may contain one or three projectiles. The combo resets only after the entire volley expires without hitting an enemy.
 - Kills refresh a three-second combo meter. Every five consecutive kills increases the score multiplier, capped at ×8.
-- The player starts with three lives. A shield absorbs one hit. High score persists locally when browser storage is available.
+- The player starts with three lives. A shield grants invulnerability for its full duration. High score persists locally when browser storage is available.
+- The invasion line is fixed at the bottom of the arena and never follows the player's vertical position.
 
 ## Architecture
 

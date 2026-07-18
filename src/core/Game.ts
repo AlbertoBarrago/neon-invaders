@@ -1,5 +1,12 @@
 import { Audio } from "../audio/Audio";
-import { COMBO_WINDOW, GAME_HEIGHT, GAME_WIDTH, POWER_UP_DROP_CHANCE, POWER_UP_DURATION } from "./config";
+import {
+  COMBO_WINDOW,
+  GAME_HEIGHT,
+  GAME_WIDTH,
+  INVASION_LINE_Y,
+  POWER_UP_DROP_CHANCE,
+  POWER_UP_DURATION,
+} from "./config";
 import type { GameSnapshot, GameState, PowerUpKind } from "./types";
 import { Particle } from "../entities/Particle";
 import { Player } from "../entities/Player";
@@ -77,7 +84,7 @@ export class Game {
     this.resolveCollisions();
     this.removeExpiredEntities();
 
-    if (this.waves.enemies.some((enemy) => enemy.active && enemy.y + enemy.height >= this.player.y + 8)) {
+    if (this.waves.enemies.some((enemy) => enemy.active && enemy.y + enemy.height >= INVASION_LINE_Y)) {
       this.finishGame();
       return;
     }
@@ -229,16 +236,19 @@ export class Game {
 
   private hitPlayer(): void {
     const hadShield = this.player.activePowerUp === "shield";
+    const wasProtected = hadShield || this.player.invulnerableFor > 0;
     const lostLife = this.player.takeHit();
-    this.combo = 0;
-    this.comboRemaining = 0;
-    this.shake = Math.max(this.shake, hadShield ? 8 : 18);
-    this.hitStopRemaining = hadShield ? 0.035 : 0.065;
+    if (lostLife) {
+      this.combo = 0;
+      this.comboRemaining = 0;
+    }
+    this.shake = Math.max(this.shake, wasProtected ? 8 : 18);
+    this.hitStopRemaining = wasProtected ? 0.035 : 0.065;
     this.spawnExplosion(
       this.player.x + this.player.width / 2,
       this.player.y + this.player.height / 2,
-      hadShield ? "#7dff88" : "#ff336d",
-      hadShield ? 18 : 38,
+      wasProtected ? "#7dff88" : "#ff336d",
+      wasProtected ? 18 : 38,
     );
     if (lostLife) this.audio.playerHit();
     if (this.player.lives <= 0) this.finishGame();

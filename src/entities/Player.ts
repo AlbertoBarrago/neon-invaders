@@ -78,9 +78,7 @@ export class Player implements Bounds {
       return false;
     }
     if (this.activePowerUp === "shield") {
-      this.activePowerUp = null;
-      this.powerUpRemaining = 0;
-      this.invulnerableFor = 1;
+      this.invulnerableFor = 0.18;
       return false;
     }
     this.lives -= 1;
