@@ -1,0 +1,55 @@
+# Neon Invaders — Product and Technical Specification
+
+## Product goal
+
+Deliver a responsive, keyboard-first arcade shooter that keeps the readable rules of Space Invaders while emphasizing motion, feedback, enemy variety, and short-session replayability.
+
+## Runtime topology
+
+- Single browser process; no server, network API, framework, or game engine.
+- TypeScript modules compiled and bundled by Vite.
+- One `requestAnimationFrame` loop with delta-time movement and a 50 ms delta clamp.
+- Logical playfield: 960 × 720, scaled responsively by CSS and rendered at up to 2× device pixel ratio.
+- Expected scale: fewer than 100 active enemies, 250 particles, and 100 projectiles during ordinary play.
+
+## Gameplay rules
+
+- Move with Left/Right or A/D. Fire with Space. Pause/resume with Escape.
+- Normal waves descend continuously while drifting horizontally on a sine curve.
+- Difficulty increases per wave through formation size, descent speed, shot cadence, projectile speed, and diver cadence.
+- Grunts have 1 HP. Tanks have 3 HP and visible hull damage. Divers leave formation and steer toward the player. Every fifth wave contains an Overseer boss with fan and aimed attacks.
+- Destroyed enemies have a 10% chance to drop triple shot, laser, shield, or slow motion. Bosses always drop one.
+- A shot volley may contain one or three projectiles. The combo resets only after the entire volley expires without hitting an enemy.
+- Kills refresh a three-second combo meter. Every five consecutive kills increases the score multiplier, capped at ×8.
+- The player starts with three lives. A shield absorbs one hit. High score persists locally when browser storage is available.
+
+## Architecture
+
+- `core`: orchestration, shared configuration, types, and frame lifecycle.
+- `entities`: focused mutable models for game objects; drawing stays outside the models.
+- `systems`: wave behavior and geometry-only collision detection.
+- `rendering`: all Canvas calls, UI easing, CRT treatment, glow, and screen shake.
+- `input`: held and edge-triggered keyboard state.
+- `audio`: lazily unlocked procedural Web Audio synthesis.
+
+The architecture intentionally avoids an ECS. The game has one world and a small, stable entity set; direct typed collections remain simpler and easier to debug.
+
+## Failure and edge-case handling
+
+- Frame delta is clamped after tab suspension to prevent tunneling and formation jumps.
+- Focus loss clears held keys to prevent stuck movement.
+- Audio starts only after a user gesture and safely no-ops before activation.
+- `localStorage` access is guarded for privacy modes and restricted origins.
+- Projectiles and power-ups are culled outside the playfield.
+- Entering a new run clears transient state, shot tracking, and active effects.
+- Browser resize changes backing resolution without changing simulation coordinates.
+
+## Verification criteria
+
+- `npm run typecheck` passes with strict TypeScript and no `any`.
+- `npm run build` creates a production bundle.
+- Menu, play, pause, resume, death, restart, and high-score flows work in a browser.
+- Movement remains frame-rate independent and the game remains responsive after tab suspension.
+- Each enemy and power-up can be visually distinguished without external assets.
+- Audio, particles, shake, and hit-stop activate at their intended gameplay events.
+
