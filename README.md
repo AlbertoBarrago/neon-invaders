@@ -11,6 +11,8 @@
 
 A fast, fullscreen arcade shooter inspired by *Space Invaders*, rebuilt around fluid movement, escalating enemy behavior, procedural audio, and excessive neon.
 
+### [Play Neon Invaders](https://albertobarrago.github.io/neon-invaders/)
+
 </div>
 
 ## Why it feels different
