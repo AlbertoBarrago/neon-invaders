@@ -14,6 +14,7 @@ import { PowerUp } from "../entities/PowerUp";
 import { Projectile } from "../entities/Projectile";
 import { Starfield } from "../entities/Starfield";
 import { Input } from "../input/Input";
+import { TouchInput } from "../input/TouchInput";
 import { Leaderboard } from "../leaderboard/Leaderboard";
 import { Renderer } from "../rendering/Renderer";
 import { overlaps } from "../systems/CollisionSystem";
@@ -29,6 +30,7 @@ const HIGH_SCORE_KEY = "neon-invaders-high-score";
 
 export class Game {
   private readonly input = new Input();
+  private readonly touch: TouchInput;
   private readonly audio = new Audio();
   private readonly renderer: Renderer;
   private readonly player = new Player();
@@ -51,7 +53,8 @@ export class Game {
   private waveClearDelay = 0;
   private pendingInitials = "";
 
-  public constructor(canvas: HTMLCanvasElement) {
+  public constructor(canvas: HTMLCanvasElement, touch: TouchInput) {
+    this.touch = touch;
     this.renderer = new Renderer(canvas);
     this.waves.start(1);
   }
@@ -61,6 +64,7 @@ export class Game {
       this.updateFrame(deltaTime);
     } finally {
       this.input.endFrame();
+      this.touch.endFrame();
     }
   }
 
@@ -81,11 +85,13 @@ export class Game {
     }
 
     const worldDelta = this.player.activePowerUp === "slowMotion" ? deltaTime * 0.42 : deltaTime;
-    this.player.update(deltaTime, this.input.horizontalAxis, this.input.verticalAxis);
+    const horizontalAxis = Math.max(-1, Math.min(1, this.input.horizontalAxis + this.touch.horizontalAxis));
+    const verticalAxis = Math.max(-1, Math.min(1, this.input.verticalAxis + this.touch.verticalAxis));
+    this.player.update(deltaTime, horizontalAxis, verticalAxis);
     this.spawnEngineTrail();
     this.updateCombo(deltaTime);
 
-    if (this.input.isHeld("Space")) {
+    if (this.input.isHeld("Space") || this.touch.isFiring) {
       this.fire();
     }
 
@@ -148,7 +154,7 @@ export class Game {
   }
 
   private handleStateInput(): void {
-    if (this.state !== "nameEntry" && this.input.consume("KeyM")) {
+    if (this.state !== "nameEntry" && (this.input.consume("KeyM") || this.touch.consume("music"))) {
       const musicEnabled = this.audio.toggleMusic();
       if (musicEnabled) {
         void this.audio.unlock();
@@ -160,8 +166,8 @@ export class Game {
       return;
     }
 
-    const confirm = this.input.consume("Space") || this.input.consume("Enter");
-    const pause = this.input.consume("Escape");
+    const confirm = this.input.consume("Space") || this.input.consume("Enter") || this.touch.consume("confirm");
+    const pause = this.input.consume("Escape") || this.touch.consume("pause");
 
     if ((this.state === "menu" || this.state === "gameOver") && confirm) {
       void this.audio.unlock();
@@ -179,6 +185,7 @@ export class Game {
 
   private startGame(): void {
     this.input.setTextCapture(false);
+    this.touch.setNameEntry(false);
     this.pendingInitials = "";
     this.score = 0;
     this.combo = 0;
@@ -357,6 +364,7 @@ export class Game {
     if (this.leaderboard.qualifies(this.score)) {
       this.pendingInitials = "";
       this.input.setTextCapture(true);
+      this.touch.setNameEntry(true);
       this.setState("nameEntry");
     } else {
       this.setState("gameOver");
@@ -365,6 +373,11 @@ export class Game {
   }
 
   private handleNameEntryInput(): void {
+    const touchInitials = this.touch.consumeInitials();
+    if (touchInitials !== null) {
+      this.pendingInitials = touchInitials;
+    }
+
     let character = this.input.consumeText();
     while (character !== null) {
       if (this.pendingInitials.length < 3) {
@@ -376,9 +389,12 @@ export class Game {
     if (this.input.consume("Backspace")) {
       this.pendingInitials = this.pendingInitials.slice(0, -1);
     }
-    if (this.pendingInitials.length === 3 && this.input.consume("Enter")) {
+    this.touch.updateInitials(this.pendingInitials);
+    const submitted = this.input.consume("Enter") || this.touch.consume("submitInitials");
+    if (this.pendingInitials.length === 3 && submitted) {
       this.leaderboard.add(this.pendingInitials, this.score, this.waves.wave);
       this.input.setTextCapture(false);
+      this.touch.setNameEntry(false);
       this.setState("gameOver");
     }
   }

@@ -56,6 +56,9 @@ export class Input {
   }
 
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    if (event.target instanceof HTMLInputElement) {
+      return;
+    }
     if (PREVENT_DEFAULT_KEYS.has(event.code)) {
       event.preventDefault();
     }
