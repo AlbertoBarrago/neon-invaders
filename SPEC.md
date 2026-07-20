@@ -17,12 +17,15 @@ Deliver a responsive, keyboard-first arcade shooter that keeps the readable rule
 - Move freely with the arrow keys or W/A/S/D. Fire with Space. Pause/resume with Escape.
 - Normal waves descend continuously while drifting horizontally on a sine curve.
 - Difficulty increases per wave through formation size, descent speed, shot cadence, projectile speed, and diver cadence.
+- Waves continue indefinitely, with a boss encounter every fifth wave.
 - Grunts have 1 HP. Tanks have 3 HP and visible hull damage. Divers leave formation and steer toward the player. Every fifth wave contains an Overseer boss with fan and aimed attacks.
 - Destroyed enemies have a 10% chance to drop triple shot, a continuous laser reaching the top of the arena, shield, or slow motion. Bosses always drop one.
 - A shot volley may contain one or three projectiles. The combo resets only after the entire volley expires without hitting an enemy.
 - Kills refresh a three-second combo meter. Every five consecutive kills increases the score multiplier, capped at ×8.
 - The player starts with three lives. A shield grants invulnerability for its full duration. High score persists locally when browser storage is available.
 - The invasion line is fixed at the bottom of the arena and never follows the player's vertical position.
+- A qualifying score opens a three-character initials entry screen. The ten best scores persist locally with wave and timestamp metadata.
+- Synthwave music is generated procedurally, can be toggled independently with M, and remembers its setting locally.
 
 ## Architecture
 
@@ -31,7 +34,8 @@ Deliver a responsive, keyboard-first arcade shooter that keeps the readable rule
 - `systems`: wave behavior and geometry-only collision detection.
 - `rendering`: all Canvas calls, UI easing, CRT treatment, glow, and screen shake.
 - `input`: held and edge-triggered keyboard state.
-- `audio`: lazily unlocked procedural Web Audio synthesis.
+- `audio`: lazily unlocked procedural Web Audio synthesis with a look-ahead music sequencer.
+- `leaderboard`: schema-validated, sorted, capped local score persistence.
 
 The architecture intentionally avoids an ECS. The game has one world and a small, stable entity set; direct typed collections remain simpler and easier to debug.
 
@@ -41,6 +45,8 @@ The architecture intentionally avoids an ECS. The game has one world and a small
 - Focus loss clears held keys to prevent stuck movement.
 - Audio starts only after a user gesture and safely no-ops before activation.
 - `localStorage` access is guarded for privacy modes and restricted origins.
+- Malformed leaderboard records are discarded before they reach rendering code.
+- Music scheduling recovers from suspended audio contexts without attempting to replay missed notes.
 - Projectiles and power-ups are culled outside the playfield.
 - Entering a new run clears transient state, shot tracking, and active effects.
 - Browser resize changes backing resolution without changing simulation coordinates.

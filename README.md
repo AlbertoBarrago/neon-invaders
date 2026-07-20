@@ -22,8 +22,9 @@ A fast, fullscreen arcade shooter inspired by *Space Invaders*, rebuilt around f
 - **Escalating pressure** — every wave increases movement speed, fire rate, formation size, and dive frequency.
 - **Four power-ups** — triple shot, full-height laser, timed invulnerability, and five-second bullet time.
 - **Combo scoring** — chain kills to raise the multiplier; completely missing a volley breaks it.
+- **Local arcade leaderboard** — enter three initials after a qualifying run and keep a persistent top 10.
 - **Arcade-grade feedback** — hit-stop, screen shake, impact sparks, explosions, engine trails, glow, and subtle CRT scanlines.
-- **Procedural sound** — every effect is synthesized at runtime with the Web Audio API.
+- **Procedural soundtrack** — synthwave bass, arpeggios, drums, and every sound effect are synthesized at runtime.
 
 ## Enemy roster
 
@@ -42,6 +43,7 @@ A fast, fullscreen arcade shooter inspired by *Space Invaders*, rebuilt around f
 | Fire | `Space` |
 | Start / restart | `Space` or `Enter` |
 | Pause / resume | `Escape` |
+| Toggle music | `M` |
 
 The ship can move throughout the arena. The invasion line remains fixed at the bottom, so pushing forward is risky without causing an artificial game over.
 
@@ -76,6 +78,7 @@ src/
 ├── core/        Game state, loop, configuration, and shared types
 ├── entities/    Player, enemies, projectiles, power-ups, and particles
 ├── input/       Held and edge-triggered keyboard input
+├── leaderboard/ Validated local top-ten persistence
 ├── rendering/   Canvas renderer, HUD, glow, shake, and overlays
 └── systems/     Wave behavior and collision detection
 ```
@@ -90,5 +93,6 @@ The design deliberately avoids an ECS: the entity set is small and stable, so ex
 - HTML5 Canvas rendering with no framework or game engine
 - Zero runtime dependencies and no external game assets
 - Procedural sound effects with the Web Audio API
-- Local high-score persistence with guarded `localStorage` access
+- Procedural synthwave music with an independently persisted mute setting
+- Local top-ten leaderboard with guarded and validated `localStorage` access
 - Responsive fullscreen layout
