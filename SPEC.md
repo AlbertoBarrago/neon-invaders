@@ -15,6 +15,8 @@ Deliver a responsive, keyboard-first arcade shooter that keeps the readable rule
 ## Gameplay rules
 
 - Move freely with the arrow keys or W/A/S/D. Fire with Space. Pause/resume with Escape.
+- Coarse-pointer devices receive an analog touch joystick, hold-to-fire control, pause, and music buttons.
+- Touch movement and fire support separate simultaneous pointers. FIRE also starts and restarts runs.
 - Normal waves descend continuously while drifting horizontally on a sine curve.
 - Difficulty increases per wave through formation size, descent speed, shot cadence, projectile speed, and diver cadence.
 - Waves continue indefinitely, with a boss encounter every fifth wave.
@@ -33,7 +35,7 @@ Deliver a responsive, keyboard-first arcade shooter that keeps the readable rule
 - `entities`: focused mutable models for game objects; drawing stays outside the models.
 - `systems`: wave behavior and geometry-only collision detection.
 - `rendering`: all Canvas calls, UI easing, CRT treatment, glow, and screen shake.
-- `input`: held and edge-triggered keyboard state.
+- `input`: keyboard state plus isolated pointer-based multi-touch controls and native mobile initials input.
 - `audio`: lazily unlocked procedural Web Audio synthesis with a look-ahead music sequencer.
 - `leaderboard`: schema-validated, sorted, capped local score persistence.
 
@@ -43,6 +45,8 @@ The architecture intentionally avoids an ECS. The game has one world and a small
 
 - Frame delta is clamped after tab suspension to prevent tunneling and formation jumps.
 - Focus loss clears held keys to prevent stuck movement.
+- Pointer cancellation, capture loss, and window blur reset joystick and fire state to prevent stuck touch controls.
+- Mobile controls account for display safe areas and suppress browser gestures only inside interactive game controls.
 - Audio starts only after a user gesture and safely no-ops before activation.
 - `localStorage` access is guarded for privacy modes and restricted origins.
 - Malformed leaderboard records are discarded before they reach rendering code.

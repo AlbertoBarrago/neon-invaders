@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#050316" />
     <meta
       name="description"
@@ -17,6 +17,27 @@
         Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrow keys
         <span>·</span> Fire <kbd>Space</kbd> <span>·</span> Music <kbd>M</kbd> <span>·</span> Pause <kbd>Esc</kbd>
       </p>
+      <section id="touch-controls" class="touch-controls" aria-label="Touch controls">
+        <button class="touch-utility touch-music" type="button" data-touch-music aria-label="Toggle music">♫</button>
+        <button class="touch-utility touch-pause" type="button" data-touch-pause aria-label="Pause or resume">Ⅱ</button>
+        <div class="touch-joystick" data-touch-joystick aria-label="Movement joystick">
+          <div class="touch-joystick__thumb" data-touch-thumb></div>
+        </div>
+        <button class="touch-fire" type="button" data-touch-fire aria-label="Fire or start game">FIRE</button>
+        <input
+          class="touch-initials"
+          data-touch-initials
+          type="text"
+          maxlength="3"
+          inputmode="text"
+          enterkeyhint="done"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-label="Enter three leaderboard initials"
+          hidden
+        />
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
