@@ -14,6 +14,7 @@ import { PowerUp } from "../entities/PowerUp";
 import { Projectile } from "../entities/Projectile";
 import { Starfield } from "../entities/Starfield";
 import { Input } from "../input/Input";
+import { Leaderboard } from "../leaderboard/Leaderboard";
 import { Renderer } from "../rendering/Renderer";
 import { overlaps } from "../systems/CollisionSystem";
 import { WaveSystem } from "../systems/WaveSystem";
@@ -33,6 +34,7 @@ export class Game {
   private readonly player = new Player();
   private readonly starfield = new Starfield();
   private readonly waves = new WaveSystem();
+  private readonly leaderboard = new Leaderboard();
   private projectiles: Projectile[] = [];
   private powerUps: PowerUp[] = [];
   private particles: Particle[] = [];
@@ -47,6 +49,7 @@ export class Game {
   private shake = 0;
   private nextShotId = 1;
   private waveClearDelay = 0;
+  private pendingInitials = "";
 
   public constructor(canvas: HTMLCanvasElement) {
     this.renderer = new Renderer(canvas);
@@ -54,9 +57,18 @@ export class Game {
   }
 
   public update(deltaTime: number): void {
+    try {
+      this.updateFrame(deltaTime);
+    } finally {
+      this.input.endFrame();
+    }
+  }
+
+  private updateFrame(deltaTime: number): void {
     this.transitionAge += deltaTime;
     this.shake = Math.max(0, this.shake - deltaTime * 38);
     this.handleStateInput();
+    this.audio.updateMusic(this.state === "playing");
     this.starfield.update(this.state === "playing" ? deltaTime : deltaTime * 0.25);
 
     if (this.state !== "playing") {
@@ -119,6 +131,9 @@ export class Game {
       bossHealth: boss?.health ?? null,
       bossMaxHealth: boss?.maxHealth ?? null,
       transitionAge: this.transitionAge,
+      leaderboard: this.leaderboard.scores,
+      pendingInitials: this.pendingInitials,
+      musicEnabled: this.audio.isMusicEnabled,
     };
     this.renderer.render(
       snapshot,
@@ -133,6 +148,18 @@ export class Game {
   }
 
   private handleStateInput(): void {
+    if (this.state !== "nameEntry" && this.input.consume("KeyM")) {
+      const musicEnabled = this.audio.toggleMusic();
+      if (musicEnabled) {
+        void this.audio.unlock();
+      }
+    }
+
+    if (this.state === "nameEntry") {
+      this.handleNameEntryInput();
+      return;
+    }
+
     const confirm = this.input.consume("Space") || this.input.consume("Enter");
     const pause = this.input.consume("Escape");
 
@@ -151,6 +178,8 @@ export class Game {
   }
 
   private startGame(): void {
+    this.input.setTextCapture(false);
+    this.pendingInitials = "";
     this.score = 0;
     this.combo = 0;
     this.comboRemaining = 0;
@@ -322,11 +351,36 @@ export class Game {
   }
 
   private finishGame(): void {
-    if (this.state === "gameOver") return;
+    if (this.state === "gameOver" || this.state === "nameEntry") return;
     this.highScore = Math.max(this.highScore, this.score);
     this.saveHighScore();
-    this.setState("gameOver");
+    if (this.leaderboard.qualifies(this.score)) {
+      this.pendingInitials = "";
+      this.input.setTextCapture(true);
+      this.setState("nameEntry");
+    } else {
+      this.setState("gameOver");
+    }
     this.shake = 25;
+  }
+
+  private handleNameEntryInput(): void {
+    let character = this.input.consumeText();
+    while (character !== null) {
+      if (this.pendingInitials.length < 3) {
+        this.pendingInitials += character;
+      }
+      character = this.input.consumeText();
+    }
+
+    if (this.input.consume("Backspace")) {
+      this.pendingInitials = this.pendingInitials.slice(0, -1);
+    }
+    if (this.pendingInitials.length === 3 && this.input.consume("Enter")) {
+      this.leaderboard.add(this.pendingInitials, this.score, this.waves.wave);
+      this.input.setTextCapture(false);
+      this.setState("gameOver");
+    }
   }
 
   private setState(state: GameState): void {

@@ -1,5 +1,5 @@
 import { GAME_HEIGHT, GAME_WIDTH } from "../core/config";
-import type { EnemyKind, GameSnapshot, PowerUpKind } from "../core/types";
+import type { EnemyKind, GameSnapshot, LeaderboardEntry, PowerUpKind } from "../core/types";
 import type { Enemy } from "../entities/Enemy";
 import type { Particle } from "../entities/Particle";
 import type { Player } from "../entities/Player";
@@ -69,6 +69,7 @@ export class Renderer {
 
     this.drawHud(snapshot);
     this.drawOverlay(snapshot);
+    this.drawMusicStatus(snapshot.musicEnabled);
     this.drawScanlines();
   }
 
@@ -311,24 +312,124 @@ export class Renderer {
     context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     context.textAlign = "center";
     context.textBaseline = "middle";
+    if (snapshot.state === "menu") {
+      this.drawTitle("NEON INVADERS", 210, 62);
+      context.fillStyle = "#ff4fd8";
+      context.font = "600 16px monospace";
+      context.fillText("ENDLESS SYNTHWAVE DEFENSE", GAME_WIDTH / 2, 270);
+      if (snapshot.leaderboard.length > 0) {
+        this.drawLeaderboard(snapshot.leaderboard, 330, 5);
+      }
+      this.drawPulsingAction("PRESS SPACE OR ENTER", snapshot.leaderboard.length > 0 ? 520 : 380, alpha);
+    } else if (snapshot.state === "paused") {
+      this.drawTitle("PAUSED", 292, 62);
+      this.drawPulsingAction("ESC TO RESUME", 402, alpha);
+    } else if (snapshot.state === "nameEntry") {
+      this.drawNameEntry(snapshot, alpha);
+    } else {
+      this.drawGameOver(snapshot, alpha);
+    }
+    context.restore();
+  }
+
+  private drawTitle(title: string, y: number, size: number): void {
+    const context = this.context;
     context.shadowColor = "#52eaff";
     context.shadowBlur = 26;
     context.fillStyle = "#eefeff";
-    context.font = "700 62px monospace";
-    const title = snapshot.state === "menu" ? "NEON INVADERS" : snapshot.state === "paused" ? "PAUSED" : "SIGNAL LOST";
-    context.fillText(title, GAME_WIDTH / 2, 292);
-    context.shadowBlur = 14;
+    context.font = `700 ${size}px monospace`;
+    context.fillText(title, GAME_WIDTH / 2, y);
+    context.shadowBlur = 0;
+  }
+
+  private drawNameEntry(snapshot: GameSnapshot, alpha: number): void {
+    const context = this.context;
+    this.drawTitle("NEW HIGH SCORE", 220, 50);
+    context.fillStyle = "#ff4fd8";
+    context.font = "600 19px monospace";
+    context.fillText(
+      `${snapshot.score.toString().padStart(7, "0")}  ·  WAVE ${snapshot.wave.toString().padStart(2, "0")}`,
+      GAME_WIDTH / 2,
+      290,
+    );
+
+    const characters = snapshot.pendingInitials.padEnd(3, " ").split("");
+    for (let index = 0; index < 3; index += 1) {
+      const x = GAME_WIDTH / 2 - 88 + index * 64;
+      const isActive = index === snapshot.pendingInitials.length;
+      context.strokeStyle = isActive ? "#52eaff" : "rgb(255 79 216 / 0.65)";
+      context.lineWidth = isActive ? 3 : 2;
+      context.shadowColor = isActive ? "#52eaff" : "#ff4fd8";
+      context.shadowBlur = isActive ? 16 : 8;
+      context.strokeRect(x, 342, 48, 58);
+      context.fillStyle = "#fff";
+      context.font = "700 32px monospace";
+      context.fillText(characters[index] ?? "", x + 24, 372);
+    }
+    context.shadowBlur = 0;
+    context.fillStyle = "#aef7ff";
+    context.font = "400 14px monospace";
+    context.fillText("TYPE 3 INITIALS  ·  BACKSPACE TO CORRECT", GAME_WIDTH / 2, 448);
+    if (snapshot.pendingInitials.length === 3) {
+      this.drawPulsingAction("PRESS ENTER TO SAVE", 500, alpha);
+    }
+  }
+
+  private drawGameOver(snapshot: GameSnapshot, alpha: number): void {
+    const context = this.context;
+    this.drawTitle("SIGNAL LOST", 120, 48);
     context.fillStyle = "#ff4fd8";
     context.font = "600 17px monospace";
-    if (snapshot.state === "gameOver") {
-      context.fillText(`FINAL SCORE  ${snapshot.score.toString().padStart(7, "0")}`, GAME_WIDTH / 2, 354);
-    }
+    context.fillText(
+      `FINAL SCORE ${snapshot.score.toString().padStart(7, "0")}  ·  WAVE ${snapshot.wave.toString().padStart(2, "0")}`,
+      GAME_WIDTH / 2,
+      175,
+    );
+    this.drawLeaderboard(snapshot.leaderboard, 245, 10);
+    this.drawPulsingAction("PRESS SPACE OR ENTER TO RESTART", 650, alpha);
+  }
+
+  private drawLeaderboard(entries: readonly LeaderboardEntry[], startY: number, limit: number): void {
+    const context = this.context;
+    context.shadowBlur = 0;
+    context.fillStyle = "#52eaff";
+    context.font = "700 14px monospace";
+    context.fillText("LOCAL HIGH SCORES", GAME_WIDTH / 2, startY - 26);
+    context.font = "600 15px monospace";
+    entries.slice(0, limit).forEach((entry, index) => {
+      const y = startY + index * 31;
+      context.textAlign = "right";
+      context.fillStyle = index === 0 ? "#ffcf4a" : "#9ba9cb";
+      context.fillText(`${(index + 1).toString().padStart(2, "0")}.`, GAME_WIDTH / 2 - 132, y);
+      context.textAlign = "left";
+      context.fillStyle = index === 0 ? "#fff4b8" : "#eefeff";
+      context.fillText(entry.initials, GAME_WIDTH / 2 - 112, y);
+      context.textAlign = "right";
+      context.fillStyle = "#ff78df";
+      context.fillText(entry.score.toString().padStart(7, "0"), GAME_WIDTH / 2 + 78, y);
+      context.fillStyle = "#7181a6";
+      context.fillText(`W${entry.wave.toString().padStart(2, "0")}`, GAME_WIDTH / 2 + 142, y);
+    });
+    context.textAlign = "center";
+  }
+
+  private drawPulsingAction(label: string, y: number, alpha: number): void {
     const pulse = 0.55 + Math.sin(performance.now() * 0.004) * 0.25;
-    context.globalAlpha = alpha * pulse;
-    context.fillStyle = "#aef7ff";
-    context.font = "400 15px monospace";
-    const action = snapshot.state === "paused" ? "ESC TO RESUME" : "PRESS SPACE OR ENTER";
-    context.fillText(action, GAME_WIDTH / 2, 402);
+    this.context.globalAlpha = alpha * pulse;
+    this.context.fillStyle = "#aef7ff";
+    this.context.font = "400 15px monospace";
+    this.context.fillText(label, GAME_WIDTH / 2, y);
+    this.context.globalAlpha = alpha;
+  }
+
+  private drawMusicStatus(enabled: boolean): void {
+    const context = this.context;
+    context.save();
+    context.fillStyle = enabled ? "rgb(82 234 255 / 0.65)" : "rgb(155 169 203 / 0.45)";
+    context.font = "600 12px monospace";
+    context.textAlign = "left";
+    context.textBaseline = "bottom";
+    context.fillText(`M  MUSIC ${enabled ? "ON" : "OFF"}`, 22, GAME_HEIGHT - 18);
     context.restore();
   }
 

@@ -8,10 +8,17 @@ export interface Bounds extends Vector2 {
   height: number;
 }
 
-export type GameState = "menu" | "playing" | "paused" | "gameOver";
+export type GameState = "menu" | "playing" | "paused" | "nameEntry" | "gameOver";
 export type EnemyKind = "grunt" | "tank" | "diver" | "boss";
 export type PowerUpKind = "triple" | "laser" | "shield" | "slowMotion";
 export type ProjectileOwner = "player" | "enemy";
+
+export interface LeaderboardEntry {
+  initials: string;
+  score: number;
+  wave: number;
+  achievedAt: string;
+}
 
 export interface GameSnapshot {
   state: GameState;
@@ -27,5 +34,7 @@ export interface GameSnapshot {
   bossHealth: number | null;
   bossMaxHealth: number | null;
   transitionAge: number;
+  leaderboard: readonly LeaderboardEntry[];
+  pendingInitials: string;
+  musicEnabled: boolean;
 }
-
