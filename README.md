@@ -47,6 +47,15 @@ A fast, fullscreen arcade shooter inspired by *Space Invaders*, rebuilt around f
 
 The ship can move throughout the arena. The invasion line remains fixed at the bottom, so pushing forward is risky without causing an artificial game over.
 
+### Mobile controls
+
+- Drag the virtual joystick to move freely.
+- Hold `FIRE` for continuous shooting; the same button starts and restarts a run.
+- Use the top-right buttons to toggle music or pause.
+- Tap the initials area after a qualifying score to open the native keyboard.
+
+Touch controls appear automatically on coarse-pointer devices and support simultaneous movement and firing. Landscape orientation provides the clearest playfield, while portrait remains supported.
+
 ## Run locally
 
 Requires Node.js 20.19+ or 22.12+.
@@ -77,7 +86,7 @@ src/
 ├── audio/       Procedural Web Audio synthesis
 ├── core/        Game state, loop, configuration, and shared types
 ├── entities/    Player, enemies, projectiles, power-ups, and particles
-├── input/       Held and edge-triggered keyboard input
+├── input/       Keyboard, pointer, multi-touch, and initials input
 ├── leaderboard/ Validated local top-ten persistence
 ├── rendering/   Canvas renderer, HUD, glow, shake, and overlays
 └── systems/     Wave behavior and collision detection
@@ -96,3 +105,4 @@ The design deliberately avoids an ECS: the entity set is small and stable, so ex
 - Procedural synthwave music with an independently persisted mute setting
 - Local top-ten leaderboard with guarded and validated `localStorage` access
 - Responsive fullscreen layout
+- Safe-area-aware mobile controls with pointer capture and no touch dependencies
