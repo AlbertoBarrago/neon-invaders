@@ -13,6 +13,8 @@ A fast, fullscreen arcade shooter inspired by *Space Invaders*, rebuilt around f
 
 ### [Play Neon Invaders](https://albertobarrago.github.io/neon-invaders/)
 
+<img src="./docs/images/neon-invaders-hero.webp" alt="Neon Invaders player ship firing a cyan laser through a synthwave enemy formation toward the Overseer boss" width="100%" />
+
 </div>
 
 ## Why it feels different
