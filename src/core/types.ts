@@ -10,7 +10,7 @@ export interface Bounds extends Vector2 {
 
 export type GameState = "menu" | "playing" | "paused" | "nameEntry" | "gameOver";
 export type EnemyKind = "grunt" | "tank" | "diver" | "boss";
-export type PowerUpKind = "triple" | "laser" | "shield" | "slowMotion";
+export type PowerUpKind = "triple" | "laser" | "shield" | "slowMotion" | "extraLife" | "nuke";
 export type ProjectileOwner = "player" | "enemy";
 
 export interface LeaderboardEntry {

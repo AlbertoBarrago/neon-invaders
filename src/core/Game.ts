@@ -4,10 +4,13 @@ import {
   GAME_HEIGHT,
   GAME_WIDTH,
   INVASION_LINE_Y,
+  NUKE_DAMAGE,
   POWER_UP_DROP_CHANCE,
   POWER_UP_DURATION,
+  POWER_UP_WEIGHTS,
 } from "./config";
 import type { GameSnapshot, GameState, PowerUpKind } from "./types";
+import { FloatingText } from "../entities/FloatingText";
 import { Particle } from "../entities/Particle";
 import { Player } from "../entities/Player";
 import { PowerUp } from "../entities/PowerUp";
@@ -25,8 +28,18 @@ interface ShotState {
   hit: boolean;
 }
 
-const POWER_UP_KINDS: readonly PowerUpKind[] = ["triple", "laser", "shield", "slowMotion"];
 const HIGH_SCORE_KEY = "neon-invaders-high-score";
+
+function pickPowerUpKind(): PowerUpKind {
+  const entries = Object.entries(POWER_UP_WEIGHTS) as [PowerUpKind, number][];
+  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = Math.random() * total;
+  for (const [kind, weight] of entries) {
+    if (roll < weight) return kind;
+    roll -= weight;
+  }
+  return "triple";
+}
 
 export class Game {
   private readonly input = new Input();
@@ -40,6 +53,7 @@ export class Game {
   private projectiles: Projectile[] = [];
   private powerUps: PowerUp[] = [];
   private particles: Particle[] = [];
+  private floatingTexts: FloatingText[] = [];
   private readonly shots = new Map<number, ShotState>();
   private state: GameState = "menu";
   private score = 0;
@@ -77,6 +91,7 @@ export class Game {
 
     if (this.state !== "playing") {
       this.updateParticles(deltaTime * 0.4);
+      this.updateFloatingTexts(deltaTime * 0.4);
       return;
     }
     if (this.hitStopRemaining > 0) {
@@ -99,6 +114,7 @@ export class Game {
     for (const projectile of this.projectiles) projectile.update(worldDelta);
     for (const powerUp of this.powerUps) powerUp.update(worldDelta);
     this.updateParticles(deltaTime);
+    this.updateFloatingTexts(deltaTime);
     this.resolveCollisions();
     this.removeExpiredEntities();
 
@@ -148,6 +164,7 @@ export class Game {
       this.projectiles,
       this.powerUps,
       this.particles,
+      this.floatingTexts,
       this.starfield,
       this.shake,
     );
@@ -193,6 +210,7 @@ export class Game {
     this.projectiles = [];
     this.powerUps = [];
     this.particles = [];
+    this.floatingTexts = [];
     this.shots.clear();
     this.player.reset();
     this.waves.start(1);
@@ -245,12 +263,40 @@ export class Game {
     for (const powerUp of this.powerUps) {
       if (powerUp.active && overlaps(powerUp, this.player)) {
         powerUp.active = false;
-        this.player.applyPowerUp(powerUp.kind);
-        this.audio.powerUp();
-        this.spawnExplosion(powerUp.x + 12, powerUp.y + 12, "#7dff88", 14);
-        this.shake = Math.max(this.shake, 4);
+        this.collectPowerUp(powerUp);
       }
     }
+  }
+
+  private collectPowerUp(powerUp: PowerUp): void {
+    this.audio.powerUp();
+    this.spawnExplosion(powerUp.x + 12, powerUp.y + 12, "#7dff88", 14);
+    this.shake = Math.max(this.shake, 4);
+
+    if (powerUp.kind === "extraLife") {
+      this.player.gainLife();
+      this.spawnPopupText(powerUp.x + 12, powerUp.y, "+1 LIFE", "#7dff88");
+      return;
+    }
+    if (powerUp.kind === "nuke") {
+      this.spawnPopupText(powerUp.x + 12, powerUp.y, "NUKE!", "#ffcf4a");
+      this.triggerNuke();
+      return;
+    }
+    this.player.applyPowerUp(powerUp.kind);
+  }
+
+  private triggerNuke(): void {
+    for (const enemy of this.waves.enemies) {
+      if (!enemy.active) continue;
+      const killed = enemy.damage(NUKE_DAMAGE);
+      this.spawnImpact(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, "#ffcf4a");
+      if (killed) {
+        this.killEnemy(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2, enemy.scoreValue, enemy.kind === "boss");
+      }
+    }
+    this.audio.explosion(true);
+    this.shake = Math.max(this.shake, 22);
   }
 
   private killEnemy(x: number, y: number, baseScore: number, isBoss: boolean): void {
@@ -265,8 +311,7 @@ export class Game {
     if (this.combo % 5 === 0) this.audio.comboMilestone();
 
     if (Math.random() < POWER_UP_DROP_CHANCE || isBoss) {
-      const kind = POWER_UP_KINDS[Math.floor(Math.random() * POWER_UP_KINDS.length)];
-      if (kind !== undefined) this.powerUps.push(new PowerUp(x - 12, y - 12, kind));
+      this.powerUps.push(new PowerUp(x - 12, y - 12, pickPowerUpKind()));
     }
   }
 
@@ -325,6 +370,15 @@ export class Game {
   private updateParticles(deltaTime: number): void {
     for (const particle of this.particles) particle.update(deltaTime);
     this.particles = this.particles.filter((particle) => particle.life > 0);
+  }
+
+  private updateFloatingTexts(deltaTime: number): void {
+    for (const text of this.floatingTexts) text.update(deltaTime);
+    this.floatingTexts = this.floatingTexts.filter((text) => text.life > 0);
+  }
+
+  private spawnPopupText(x: number, y: number, text: string, color: string): void {
+    this.floatingTexts.push(new FloatingText(x, y, text, color));
   }
 
   private spawnEngineTrail(): void {

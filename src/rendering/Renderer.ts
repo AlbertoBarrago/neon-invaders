@@ -1,6 +1,7 @@
 import { GAME_HEIGHT, GAME_WIDTH } from "../core/config";
 import type { EnemyKind, GameSnapshot, LeaderboardEntry, PowerUpKind } from "../core/types";
 import type { Enemy } from "../entities/Enemy";
+import type { FloatingText } from "../entities/FloatingText";
 import type { Particle } from "../entities/Particle";
 import type { Player } from "../entities/Player";
 import type { PowerUp } from "../entities/PowerUp";
@@ -16,6 +17,8 @@ const COLORS: Readonly<Record<EnemyKind | PowerUpKind, string>> = {
   laser: "#ff4fd8",
   shield: "#7dff88",
   slowMotion: "#b48cff",
+  extraLife: "#7dff88",
+  nuke: "#ffcf4a",
 };
 
 const POWER_LABELS: Readonly<Record<PowerUpKind, string>> = {
@@ -23,6 +26,8 @@ const POWER_LABELS: Readonly<Record<PowerUpKind, string>> = {
   laser: "L",
   shield: "S",
   slowMotion: "T",
+  extraLife: "1UP",
+  nuke: "N",
 };
 
 export class Renderer {
@@ -46,6 +51,7 @@ export class Renderer {
     projectiles: readonly Projectile[],
     powerUps: readonly PowerUp[],
     particles: readonly Particle[],
+    floatingTexts: readonly FloatingText[],
     starfield: Starfield,
     shake: number,
   ): void {
@@ -64,6 +70,7 @@ export class Renderer {
     for (const enemy of enemies) if (enemy.active) this.drawEnemy(enemy);
     for (const projectile of projectiles) if (projectile.active) this.drawProjectile(projectile);
     for (const particle of particles) this.drawParticle(particle);
+    for (const text of floatingTexts) this.drawFloatingText(text);
     this.drawPlayer(player);
     context.restore();
 
@@ -242,6 +249,21 @@ export class Renderer {
     this.context.fillStyle = particle.color;
     this.context.fillRect(particle.position.x, particle.position.y, particle.size, particle.size);
     this.context.restore();
+  }
+
+  private drawFloatingText(text: FloatingText): void {
+    const alpha = Math.max(0, text.life / text.maxLife);
+    const context = this.context;
+    context.save();
+    context.globalAlpha = alpha;
+    context.fillStyle = text.color;
+    context.font = "700 15px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.shadowColor = text.color;
+    context.shadowBlur = 10;
+    context.fillText(text.text, text.x, text.y);
+    context.restore();
   }
 
   private drawHud(snapshot: GameSnapshot): void {

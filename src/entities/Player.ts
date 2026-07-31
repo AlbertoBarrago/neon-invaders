@@ -1,6 +1,7 @@
 import {
   GAME_HEIGHT,
   GAME_WIDTH,
+  MAX_LIVES,
   PLAYER_BULLET_SPEED,
   PLAYER_FIRE_INTERVAL,
   PLAYER_SPEED,
@@ -71,6 +72,10 @@ export class Player implements Bounds {
   public applyPowerUp(kind: PowerUpKind): void {
     this.activePowerUp = kind;
     this.powerUpRemaining = POWER_UP_DURATION[kind] ?? 5;
+  }
+
+  public gainLife(): void {
+    this.lives = Math.min(MAX_LIVES, this.lives + 1);
   }
 
   public takeHit(): boolean {
