@@ -157,11 +157,17 @@ export class TouchInput {
     const scale = distance > radius ? radius / distance : 1;
     const x = offsetX * scale;
     const y = offsetY * scale;
-    const normalizedX = x / radius;
-    const normalizedY = y / radius;
-    const deadZone = 0.1;
-    this.horizontalAxis = Math.abs(normalizedX) < deadZone ? 0 : normalizedX;
-    this.verticalAxis = Math.abs(normalizedY) < deadZone ? 0 : normalizedY;
+    const normalizedDistance = Math.min(distance / radius, 1);
+    const deadZone = 0.12;
+
+    if (normalizedDistance <= deadZone || distance === 0) {
+      this.horizontalAxis = 0;
+      this.verticalAxis = 0;
+    } else {
+      const magnitude = (normalizedDistance - deadZone) / (1 - deadZone);
+      this.horizontalAxis = (offsetX / distance) * magnitude;
+      this.verticalAxis = (offsetY / distance) * magnitude;
+    }
     this.joystickThumb.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
 

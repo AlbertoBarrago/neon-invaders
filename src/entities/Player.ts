@@ -22,9 +22,10 @@ export class Player implements Bounds {
   private fireCooldown = 0;
 
   public update(deltaTime: number, horizontalDirection: number, verticalDirection: number): void {
-    const directionLength = Math.hypot(horizontalDirection, verticalDirection) || 1;
-    const velocityX = horizontalDirection / directionLength;
-    const velocityY = verticalDirection / directionLength;
+    const directionLength = Math.hypot(horizontalDirection, verticalDirection);
+    const velocityScale = directionLength > 1 ? 1 / directionLength : 1;
+    const velocityX = horizontalDirection * velocityScale;
+    const velocityY = verticalDirection * velocityScale;
     this.x = Math.max(20, Math.min(
       GAME_WIDTH - this.width - 20,
       this.x + velocityX * PLAYER_SPEED * deltaTime,
